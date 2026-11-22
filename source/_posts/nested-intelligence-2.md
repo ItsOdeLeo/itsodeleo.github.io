@@ -1,6 +1,6 @@
 ---
 title: "Nested Intelligence (II): Asking the Questions First"
-date: 2026-11-23 10:00:00
+date: 2026-11-22 22:00:00
 slug: nested-intelligence-2-asking-the-questions
 excerpt: "Breaking the pessimistic conjecture of the first post into four questions: the structure of the chain, the optimistic and pessimistic paths, how to measure intelligence, and experiments we can run on the layer below."
 description: "Part two of Nested Intelligence: recursive nesting versus shared iteration, a review of prior work on the simulation argument, intelligence explosion and measuring intelligence, and the questions that come next."
