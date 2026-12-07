@@ -20,3 +20,13 @@ hexo.extend.generator.register("index", function(locals) {
   this.locals.set("localized_pages", () => routes.map(route => ({ ...route.data, path: route.path })));
   return routes;
 });
+
+const identity = require("../lib/identity");
+
+hexo.extend.helper.register("siteName", function(lang = this.page.content_language || this.page.lang) {
+  return identity.siteName(this.config, lang);
+});
+
+hexo.extend.helper.register("authorName", function(lang = this.page.content_language || this.page.lang) {
+  return identity.authorName(this.config, lang);
+});

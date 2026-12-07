@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><%= seo.title %></title>
 <meta name="description" content="<%= seo.description %>">
-<meta name="author" content="<%= config.author %>">
+<meta name="author" content="<%= authorName(seo.lang) %>">
 <meta name="robots" content="<%= seo.robots %>">
 <link rel="canonical" href="<%= seo.canonical %>">
 <% alternates.forEach(function(alternate) { %>
@@ -13,7 +13,7 @@
 <meta property="og:description" content="<%= seo.description %>">
 <meta property="og:type" content="<%= is_post() ? 'article' : 'website' %>">
 <meta property="og:url" content="<%= seo.canonical %>">
-<meta property="og:site_name" content="<%= config.title %>">
+<meta property="og:site_name" content="<%= siteName(seo.lang) %>">
 <meta property="og:locale" content="<%= seo.locale %>">
 <% alternates.filter(alternate => alternate.lang !== seo.lang).forEach(function(alternate) { %>
 <meta property="og:locale:alternate" content="<%= alternate.lang === 'zh' ? 'zh_CN' : 'en_US' %>">

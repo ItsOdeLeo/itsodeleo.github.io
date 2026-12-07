@@ -177,21 +177,55 @@ test("production discovery contains only published articles, never preview draft
   }
 });
 
-test("all structured data parses and identifies the real site and author", () => {
-  const nodes = pages.flatMap(structuredNodes);
-  const websites = nodes.filter((node) => hasType(node, "WebSite"));
-  const people = nodes.filter((node) => hasType(node, "Person"));
-  assert.ok(websites.length, "WebSite schema exists");
-  assert.ok(people.length, "Person schema exists");
-  for (const website of websites) {
-    assert.equal(website.url, origin + "/", "WebSite URL is the production homepage");
-    assert.ok(text(website.name), "WebSite has a name");
+// Public names per language (author decision 2026-12-07): English pages use
+// Ode Leo, Chinese pages use 欧的Leo. Each names the other as its only alias.
+const publicNames = { en: { site: config.title, author: config.author }, zh: { site: config.names.zh.title, author: config.names.zh.author } };
+const pageLanguage = (page) => page.document.documentElement.lang === "zh" ? "zh" : "en";
+const otherLanguage = (lang) => lang === "zh" ? "en" : "zh";
+
+test("public names are Ode Leo in English and 欧的Leo in Chinese", () => {
+  assert.equal(publicNames.en.site, "Ode Leo");
+  assert.equal(publicNames.en.author, "Ode Leo");
+  assert.equal(publicNames.zh.site, "欧的Leo");
+  assert.equal(publicNames.zh.author, "欧的Leo");
+  for (const page of pages) {
+    const lang = pageLanguage(page);
+    const names = publicNames[lang];
+    const siteTitle = page.document.querySelector(".site-title");
+    if (siteTitle) assert.equal(text(siteTitle.textContent), names.site, `${page.route}: visible site name`);
+    assert.equal(meta(page, "author"), names.author, `${page.route}: author meta`);
+    const siteName = page.document.querySelector('meta[property="og:site_name"]');
+    if (siteName) assert.equal(siteName.getAttribute("content"), names.site, `${page.route}: og:site_name`);
+    const footer = page.document.querySelector(".site-footer");
+    if (footer) assert.ok(text(footer.textContent).endsWith(names.author), `${page.route}: footer name`);
+    if (lang === "en") {
+      const visible = page.document.body.cloneNode(true);
+      visible.querySelectorAll('[lang|="zh"], script').forEach((element) => element.remove());
+      assert.ok(!visible.textContent.includes(publicNames.zh.site), `${page.route}: English page text does not show the Chinese name`);
+      assert.ok(!page.document.title.includes(publicNames.zh.site), `${page.route}: English page title does not show the Chinese name`);
+    }
   }
-  for (const person of people) {
-    assert.equal(person.name, config.author, "Author identity matches the configured public name");
-    assert.deepEqual(person.sameAs, ["https://x.com/ItsOdeLeo"], "Only the approved public profile is linked to the author");
-    assert.equal(person.alternateName, undefined, "Do not infer social aliases for the author");
-    if (person.url) assert.ok(pageByUrl.has(person.url), "Author URL points to a generated page");
+});
+
+test("all structured data parses and identifies the real site and author", () => {
+  for (const page of pages) {
+    const lang = pageLanguage(page);
+    const nodes = structuredNodes(page);
+    const websites = nodes.filter((node) => hasType(node, "WebSite"));
+    const people = nodes.filter((node) => hasType(node, "Person"));
+    assert.ok(websites.length, `${page.route}: WebSite schema exists`);
+    assert.ok(people.length, `${page.route}: Person schema exists`);
+    for (const website of websites) {
+      assert.equal(website.url, origin + "/", "WebSite URL is the production homepage");
+      assert.equal(website.name, publicNames[lang].site, `${page.route}: WebSite name follows page language`);
+      assert.deepEqual(website.alternateName, [publicNames[otherLanguage(lang)].site], `${page.route}: WebSite alias is the other official name`);
+    }
+    for (const person of people) {
+      assert.equal(person.name, publicNames[lang].author, `${page.route}: author identity matches the public name for this language`);
+      assert.deepEqual(person.sameAs, ["https://x.com/ItsOdeLeo"], "Only the approved public profile is linked to the author");
+      assert.deepEqual(person.alternateName, [publicNames[otherLanguage(lang)].author], `${page.route}: only the other official pen name is an alias`);
+      if (person.url) assert.ok(pageByUrl.has(person.url), "Author URL points to a generated page");
+    }
   }
 });
 
@@ -218,7 +252,7 @@ test("BlogPosting schema agrees with the published article and authored dates", 
     const author = [].concat(article.author || [])[0];
     assert.ok(author, `${page.route}: article has an author`);
     const person = author.name ? author : nodes.find((node) => node["@id"] === author["@id"] && hasType(node, "Person"));
-    assert.equal(person?.name, config.author, `${page.route}: article author resolves to Person`);
+    assert.equal(person?.name, publicNames[pageLanguage(page)].author, `${page.route}: article author resolves to Person`);
   }
 });
 

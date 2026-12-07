@@ -10,7 +10,7 @@
     <p class="post-summary"><%= summary %></p>
     <% } %>
     <p class="post-meta">
-      <a rel="author" href="<%= url_for(postLanguage === 'zh' ? '/about/zh/' : '/about/') %>"><%= config.author %></a>
+      <a rel="author" href="<%= url_for(postLanguage === 'zh' ? '/about/zh/' : '/about/') %>"><%= authorName(postLanguage) %></a>
       <time datetime="<%= full_date(page.date, 'YYYY-MM-DD') %>"><%= localizedDate(page.date) %></time>
       <% if (page.updated && page.updated.valueOf() > page.date.valueOf()) { %>
       <span><%= postLanguage === 'zh' ? '更新于' : 'Updated' %> <time datetime="<%= full_date(page.updated, 'YYYY-MM-DD') %>"><%= localizedDate(page.updated) %></time></span>

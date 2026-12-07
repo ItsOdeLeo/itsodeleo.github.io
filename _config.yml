@@ -1,11 +1,16 @@
-title: 欧的Leo
+title: Ode Leo
 subtitle:
 description: A personal writing archive.
 keywords:
   - personal blog
   - writing
   - notes
-author: 欧的Leo
+author: Ode Leo
+# Chinese pages use 欧的Leo; English pages use Ode Leo (author decision, 2026-12-07).
+names:
+  zh:
+    title: 欧的Leo
+    author: 欧的Leo
 language: en
 timezone: Europe/Paris
 

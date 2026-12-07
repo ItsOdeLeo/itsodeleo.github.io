@@ -10,6 +10,7 @@ const { JSDOM } = require("jsdom");
 const Warehouse = require("warehouse").default;
 const localization = require("../lib/localization");
 const { feedDetails } = require("../lib/feeds");
+const identity = require("../lib/identity");
 const paginator = require("hexo/dist/plugins/helper/paginator");
 
 const root = path.resolve(__dirname, "..");
@@ -133,6 +134,7 @@ test("missing article translations are disabled without inventing a destination"
     seoTranslations: () => [],
     seoMetadata: () => ({ canonical: new URL(locals.page.path, origin + '/').href }),
     feedDetails: () => feedDetails(locals.config, locals.page.content_language || locals.page.lang),
+    siteName: lang => identity.siteName(config, lang),
     url_for: value => value.startsWith("/") ? value : "/" + value,
     localText: key => localization.text(key, "en"), localizedPath: section => localization.localizedPath(section, "en", config)
   };
