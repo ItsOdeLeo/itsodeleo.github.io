@@ -47,5 +47,6 @@ hexo.extend.filter.register("after_generate", function() {
     }];
   });
   this.route.set("sitemap.xml", seo.sitemapXml(entries));
+  this.route.set("llms.txt", seo.llmsTxt(this.config, posts));
   this.route.set("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${seo.absoluteUrl(this.config, "sitemap.xml")}\n`);
 });

@@ -392,3 +392,10 @@ test("robots advertises the sitemap and lets crawlers read every HTML page, incl
     assert.ok(!matches.length || matches[0].allow, `${page.route}: not blocked by robots.txt`);
   }
 });
+
+test("llms.txt names both pen names and links every published essay, nothing else", () => {
+  const llms = fs.readFileSync(path.join(output, "llms.txt"), "utf8");
+  assert.ok(llms.startsWith(`# ${publicNames.en.site} (${publicNames.zh.site})\n`), "llms.txt starts with the site name in both languages");
+  const linked = [...llms.matchAll(/\]\((https:\/\/[^)]+\/posts\/[^)]+)\)/g)].map((match) => match[1]).sort();
+  assert.deepEqual(linked, posts.map((source) => canonical(sourcePage(source))).sort(), "llms.txt lists exactly the published essays");
+});

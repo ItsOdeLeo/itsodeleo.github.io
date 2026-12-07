@@ -15,7 +15,7 @@ A text-first personal blog at [itsodeleo.github.io](https://itsodeleo.github.io)
 - GitHub Pages deployment through GitHub Actions
 - Per-page SEO metadata, canonical URLs, bilingual alternates, and article/author structured data
 - Bilingual article sharing: copy link, X and LinkedIn share links, and native sharing on supported devices
-- Automatic XML sitemap and crawl rules, with SEO checks before deployment
+- Automatic XML sitemap, crawl rules and an `llms.txt` site map for AI tools, with SEO checks before deployment
 
 ## Project Structure
 
